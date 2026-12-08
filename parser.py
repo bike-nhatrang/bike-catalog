@@ -11,6 +11,7 @@ def parse_channel():
     soup = BeautifulSoup(resp.text, "html.parser")
     
     items = []
+    seen_titles = set()
     messages = soup.find_all("div", class_="tgme_widget_message_wrap")
     
     for msg in reversed(messages):
@@ -23,7 +24,21 @@ def parse_channel():
         if not lines:
             continue
             
-        title = lines[0]
+        # Ищем строку с названием байка (рядом с 🛵 или пропускаем 'VN')
+        title = ""
+        for line in lines:
+            if "🛵" in line:
+                title = line.replace("🛵", "").strip()
+                break
+        if not title:
+            clean_lines = [l for l in lines if l not in ("VN", "🇻🇳") and "НЯЧАНГ" not in l.upper()]
+            title = clean_lines[0] if clean_lines else lines[0]
+            
+        # Убираем дубликаты (если пост выложен альбомом или дважды)
+        key = title.lower()
+        if key in seen_titles:
+            continue
+        seen_titles.add(key)
         
         # Делаем все ссылки внутри поста рабочими
         for a in text_block.find_all("a"):
@@ -36,8 +51,6 @@ def parse_channel():
                 a["rel"] = "noopener"
         
         html_content = text_block.decode_contents()
-        parts = re.split(r'<br\s*/?>', html_content, maxsplit=1)
-        body_html = parts[1].strip() if len(parts) > 1 else html_content
         
         img_url = ""
         photo_wrap = msg.find("a", class_="tgme_widget_message_photo_wrap")
@@ -53,8 +66,8 @@ def parse_channel():
         
         items.append({
             "title": title,
-            "text": "\n".join(lines[1:]) if len(lines) > 1 else raw_text,
-            "html": body_html,
+            "text": raw_text,
+            "html": html_content,
             "image": img_url,
             "url": post_url,
             "tags": list(set(tags))

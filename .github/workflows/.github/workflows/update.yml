@@ -1,0 +1,29 @@
+name: Daily Catalog Update
+
+on:
+  schedule:
+    - cron: '0 2 * * *' # Запуск каждый день в 09:00 по Нячангу (02:00 UTC)
+  workflow_dispatch: # Кнопка для ручного запуска в любой момент
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run parser
+        run: python parser.py
+      - name: Commit and push if changed
+        run: |
+          git config --global user.name "Catalog Bot"
+          git config --global user.email "bot@https://github.com"
+          git add data.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Обновление каталога" && git push)

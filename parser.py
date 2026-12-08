@@ -3,7 +3,8 @@ import re
 import requests
 from bs4 import BeautifulSoup
 
-CHANNEL_URL = "https://t.me"
+CHANNEL_URL = "https://t.me" + "/s/bike_nhatrang"
+
 
 def parse_channel():
     headers = {"User-Agent": "Mozilla/5.0"}

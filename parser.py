@@ -5,6 +5,8 @@ from bs4 import BeautifulSoup
 
 CHANNEL_URL = "https://t.me" + "/s/bike_nhatrang"
 
+BRANDS = ("honda", "yamaha", "sym", "candy", "vespa", "piaggio", "suzuki", "vinfast", "kawasaki")
+
 def parse_channel():
     headers = {"User-Agent": "Mozilla/5.0"}
     resp = requests.get(CHANNEL_URL, headers=headers, timeout=20)
@@ -24,23 +26,32 @@ def parse_channel():
         if not lines:
             continue
             
-        # Ищем строку с названием байка (рядом с 🛵 или пропускаем 'VN')
         title = ""
-        for line in lines:
-            if "🛵" in line:
-                title = line.replace("🛵", "").strip()
-                break
+        # Для навигационного поста берем главный заголовок
+        if "Актуальные байки в аренду" in raw_text:
+            title = "Актуальные байки в аренду в Нячанге"
+        else:
+            # Ищем строку, которая начинается с названия бренда байка
+            for line in lines:
+                clean = re.sub(r'^[^\wА-Яа-яA-Za-z]+', '', line).strip()
+                if clean.lower().startswith(BRANDS):
+                    title = clean
+                    break
+            # Запасной вариант: первая осмысленная строка без шапки канала
+            if not title:
+                for line in lines:
+                    clean = re.sub(r'^[^\wА-Яа-яA-Za-z]+', '', line).strip()
+                    if len(clean) > 3 and "НЯЧАНГ" not in clean.upper() and "ВЬЕТНАМ" not in clean.upper():
+                        title = clean
+                        break
         if not title:
-            clean_lines = [l for l in lines if l not in ("VN", "🇻🇳") and "НЯЧАНГ" not in l.upper()]
-            title = clean_lines[0] if clean_lines else lines[0]
+            title = lines[0]
             
-        # Убираем дубликаты (если пост выложен альбомом или дважды)
         key = title.lower()
         if key in seen_titles:
             continue
         seen_titles.add(key)
         
-        # Делаем все ссылки внутри поста рабочими
         for a in text_block.find_all("a"):
             href = a.get("href", "")
             if href.startswith("/"):
@@ -78,3 +89,4 @@ def parse_channel():
 
 if __name__ == "__main__":
     parse_channel()
+

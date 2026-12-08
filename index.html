@@ -31,8 +31,7 @@
       <input type="text" id="search" placeholder="Поиск по модели или описанию (например: PCX, NVX, AirBlade)...">
     </div>
   </div>
-  <div class="grid" id="catalog">Загрузка каталога...</div>
-
+  <div class="card-text">${item.html || item.text}</div>
   <script>
     let allItems = [];
     async function loadCatalog() {

@@ -17,6 +17,8 @@
     .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
     .card-title { font-size: 18px; font-weight: 700; margin: 0 0 10px; }
     .card-text { font-size: 14px; color: #444; white-space: pre-line; line-height: 1.45; flex: 1; margin-bottom: 15px; }
+    .card-text a { color: #0088cc; font-weight: 600; text-decoration: none; }
+    .card-text a:hover { text-decoration: underline; }
     .btn { display: block; text-align: center; background: #0088cc; color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: 600; transition: 0.2s; }
     .btn:hover { background: #006699; }
     .btn-secondary { background: #eef6fb; color: #0088cc; margin-top: 8px; font-size: 13px; padding: 9px; }
@@ -31,9 +33,12 @@
       <input type="text" id="search" placeholder="Поиск по модели или описанию (например: PCX, NVX, AirBlade)...">
     </div>
   </div>
-  <div class="card-text">${item.html || item.text}</div>
+  <div class="grid" id="catalog">Загрузка каталога...</div>
+
   <script>
     let allItems = [];
+    const tgManagerUrl = 'https://t.me' + '/pvk_pavel';
+
     async function loadCatalog() {
       try {
         const res = await fetch('data.json?v=' + Date.now());
@@ -55,8 +60,9 @@
           ${item.image ? `<img src="${item.image}" alt="${item.title}" loading="lazy">` : ''}
           <div class="card-body">
             <div class="card-title">${item.title}</div>
-            <div class="card-text">${item.text}</div>
-            <a class="btn" href="${'https://t.me' + '/pvk_pavel'}" target="_blank" rel="noopener">Арендовать в Telegram</a>
+            <div class="card-text">${item.html || item.text}</div>
+            <a class="btn" href="${tgManagerUrl}" target="_blank" rel="noopener">Арендовать в Telegram</a>
+            <a class="btn btn-secondary" href="${item.url}" target="_blank" rel="noopener">Открыть пост в канале</a>
           </div>
         </div>
       `).join('');

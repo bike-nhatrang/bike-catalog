@@ -57,8 +57,8 @@
           <div class="card-body">
             <div class="card-title">${item.title}</div>
             <div class="card-text">${item.text}</div>
-            <a class="btn" href="https://t.me" target="_blank">Арендовать в Telegram</a>
-            <a class="btn btn-secondary" href="${item.url}" target="_blank">Открыть пост в канале</a>
+            <a class="btn" href="https://t.me{encodeURIComponent('Здравствуйте! Интересует аренда: ' + item.title)}" target="_blank">Арендовать в Telegram</a>
+            <pvk_pavel
           </div>
         </div>
       `).join('');
